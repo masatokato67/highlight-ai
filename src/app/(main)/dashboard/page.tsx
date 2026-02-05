@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
-import { Upload, Clock, CheckCircle, AlertCircle, Play } from 'lucide-react'
+import { Upload, Clock, CheckCircle, AlertCircle, Play, Trash2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { createClient } from '@/lib/supabase/client'
@@ -12,6 +12,8 @@ import type { Project } from '@/types/database'
 export default function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -29,6 +31,26 @@ export default function DashboardPage() {
 
     fetchProjects()
   }, [])
+
+  const handleDelete = useCallback(async () => {
+    if (!deleteTarget) return
+
+    setDeleting(true)
+    try {
+      const res = await fetch(`/api/projects/${deleteTarget.id}`, {
+        method: 'DELETE',
+      })
+
+      if (res.ok) {
+        setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id))
+      }
+    } catch (err) {
+      console.error('Delete error:', err)
+    } finally {
+      setDeleting(false)
+      setDeleteTarget(null)
+    }
+  }, [deleteTarget])
 
   return (
     <div>
@@ -71,15 +93,77 @@ export default function DashboardPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onDelete={() => setDeleteTarget(project)}
+            />
           ))}
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/60"
+            onClick={() => !deleting && setDeleteTarget(null)}
+          />
+          <div className="relative bg-dark-800 border border-dark-600 rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-red-500/10 rounded-full flex items-center justify-center">
+                <Trash2 className="w-5 h-5 text-red-500" />
+              </div>
+              <h3 className="text-lg font-semibold">プロジェクトを削除</h3>
+            </div>
+            <p className="text-dark-300 mb-2">
+              <span className="font-medium text-white">{deleteTarget.title}</span>
+              {' '}を削除しますか？
+            </p>
+            <p className="text-sm text-dark-400 mb-6">
+              動画データや解析結果も含め、すべてのデータが削除されます。この操作は取り消せません。
+            </p>
+            <div className="flex gap-3 justify-end">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                キャンセル
+              </Button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+              >
+                {deleting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    削除中...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    削除する
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
   )
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({
+  project,
+  onDelete,
+}: {
+  project: Project
+  onDelete: () => void
+}) {
   const statusConfig = {
     uploading: {
       icon: <Clock className="w-4 h-4" />,
@@ -106,40 +190,54 @@ function ProjectCard({ project }: { project: Project }) {
   const status = statusConfig[project.status]
 
   return (
-    <Link href={`/projects/${project.id}`}>
-      <Card className="hover:border-primary-500/50 transition-colors cursor-pointer">
-        <div className="aspect-video bg-dark-700 relative">
-          {project.thumbnail_url ? (
-            <img
-              src={project.thumbnail_url}
-              alt={project.title}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Play className="w-12 h-12 text-dark-500" />
-            </div>
-          )}
-          {project.duration_seconds && (
-            <div className="absolute bottom-2 right-2 bg-black/70 px-2 py-1 rounded text-sm">
-              {formatDuration(project.duration_seconds)}
-            </div>
-          )}
-        </div>
-        <div className="p-4">
-          <div className="flex items-start justify-between">
-            <h3 className="font-semibold truncate flex-1">{project.title}</h3>
-            <span className={`flex items-center gap-1 text-sm ${status.color}`}>
-              {status.icon}
-              {status.label}
-            </span>
+    <div className="relative group">
+      <Link href={`/projects/${project.id}`}>
+        <Card className="hover:border-primary-500/50 transition-colors cursor-pointer">
+          <div className="aspect-video bg-dark-700 relative">
+            {project.thumbnail_url ? (
+              <img
+                src={project.thumbnail_url}
+                alt={project.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <Play className="w-12 h-12 text-dark-500" />
+              </div>
+            )}
+            {project.duration_seconds && (
+              <div className="absolute bottom-2 right-2 bg-black/70 px-2 py-1 rounded text-sm">
+                {formatDuration(project.duration_seconds)}
+              </div>
+            )}
           </div>
-          <p className="text-sm text-dark-400 mt-1 flex items-center gap-1">
-            <Clock className="w-3 h-3" />
-            {formatDate(project.created_at)}
-          </p>
-        </div>
-      </Card>
-    </Link>
+          <div className="p-4">
+            <div className="flex items-start justify-between">
+              <h3 className="font-semibold truncate flex-1">{project.title}</h3>
+              <span className={`flex items-center gap-1 text-sm ${status.color}`}>
+                {status.icon}
+                {status.label}
+              </span>
+            </div>
+            <p className="text-sm text-dark-400 mt-1 flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {formatDate(project.created_at)}
+            </p>
+          </div>
+        </Card>
+      </Link>
+      {/* Delete Button */}
+      <button
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          onDelete()
+        }}
+        className="absolute top-2 right-2 p-2 bg-black/60 hover:bg-red-600 rounded-lg opacity-0 group-hover:opacity-100 transition-all z-10"
+        title="削除"
+      >
+        <Trash2 className="w-4 h-4 text-white" />
+      </button>
+    </div>
   )
 }
