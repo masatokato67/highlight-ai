@@ -244,7 +244,7 @@ export default function UploadPage() {
                 <FileVideo className="w-16 h-16 text-dark-500 mx-auto mb-4" />
                 <p className="text-lg mb-2">ファイルをドラッグ&ドロップ</p>
                 <p className="text-dark-400 mb-4">または</p>
-                <label>
+                <label className="cursor-pointer">
                   <input
                     type="file"
                     accept="video/mp4,video/quicktime,video/x-msvideo"
@@ -254,9 +254,9 @@ export default function UploadPage() {
                     }}
                     className="hidden"
                   />
-                  <Button variant="primary" className="cursor-pointer">
+                  <span className="inline-flex items-center justify-center font-medium transition-colors rounded-lg px-4 py-2 text-sm bg-primary-500 text-white hover:bg-primary-600">
                     ファイルを選択
-                  </Button>
+                  </span>
                 </label>
                 <p className="text-sm text-dark-500 mt-4">
                   対応形式: MP4, MOV, AVI（最大2GB）
