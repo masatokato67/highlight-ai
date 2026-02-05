@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HighlightAI - フットサル・サッカー動画ハイライト作成</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              400: '#3ec896',
+              500: '#1aad7c',
+              600: '#0d8c64',
+            },
+            dark: {
+              300: '#9fa2a9',
+              400: '#7a7e87',
+              500: '#5f636c',
+              600: '#4b4e56',
+              700: '#3e4046',
+              800: '#2d2f33',
+              900: '#1a1b1e',
+              950: '#0f1012',
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(to bottom, #0f1012, #1a1b1e);
+      color: white;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#0f1012]/80 backdrop-blur-sm border-b border-dark-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-2">
+          <div class="bg-primary-500 rounded-lg p-1.5 w-8 h-8 flex items-center justify-center">
+            <svg class="w-full h-full text-white fill-white" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
+          </div>
+          <span class="font-bold text-xl text-white">HighlightAI</span>
+        </div>
+        <button class="px-3 py-1.5 text-sm border border-dark-600 bg-transparent text-white hover:bg-dark-800 rounded-lg">
+          ログイン
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="pt-32 pb-20 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-primary-600">
+          あなたのベストプレーを
+        </span>
+        <br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-primary-600">
+          1分で抽出
+        </span>
+      </h1>
+      <p class="text-lg sm:text-xl text-dark-300 mb-8 max-w-2xl mx-auto">
+        AIがフットサル・サッカーの試合動画を自動解析。
+        <br>
+        特定選手のハイライトを自動生成します。
+      </p>
+      <button class="px-6 py-3 text-base bg-primary-500 text-white hover:bg-primary-600 rounded-lg inline-flex items-center gap-2 font-medium">
+        無料で始める
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+      </button>
+    </div>
+
+    <!-- Hero Image -->
+    <div class="max-w-4xl mx-auto mt-16">
+      <div class="aspect-video bg-dark-800 rounded-2xl border border-dark-700 flex items-center justify-center overflow-hidden">
+        <div class="text-center p-8">
+          <svg class="w-20 h-20 text-primary-500 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
+          <p class="text-dark-400">デモ動画プレビュー</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-20 px-4 bg-dark-900/50">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">主な機能</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Feature 1 -->
+        <div class="bg-dark-800/50 border border-dark-700 rounded-xl p-6 text-center">
+          <div class="w-16 h-16 bg-dark-700 rounded-xl flex items-center justify-center mx-auto mb-4 text-primary-500">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">簡単アップロード</h3>
+          <p class="text-dark-400">試合動画をドラッグ&ドロップするだけ。数秒で解析開始。</p>
+        </div>
+        <!-- Feature 2 -->
+        <div class="bg-dark-800/50 border border-dark-700 rounded-xl p-6 text-center">
+          <div class="w-16 h-16 bg-dark-700 rounded-xl flex items-center justify-center mx-auto mb-4 text-primary-500">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path></svg>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">AI人物追跡</h3>
+          <p class="text-dark-400">動画から選手を自動検出。特定の人物だけをフォーカス。</p>
+        </div>
+        <!-- Feature 3 -->
+        <div class="bg-dark-800/50 border border-dark-700 rounded-xl p-6 text-center">
+          <div class="w-16 h-16 bg-dark-700 rounded-xl flex items-center justify-center mx-auto mb-4 text-primary-500">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+          </div>
+          <h3 class="text-lg font-semibold mb-2">自動ハイライト</h3>
+          <p class="text-dark-400">重要なシーンを自動抽出。BGMやエフェクトも追加可能。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">使い方</h2>
+      <div class="space-y-6">
+        <div class="flex gap-4 items-start bg-dark-800/30 border border-dark-700 rounded-xl p-6">
+          <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 font-bold">1</div>
+          <div>
+            <h3 class="text-lg font-semibold mb-1">動画をアップロード</h3>
+            <p class="text-dark-400">フットサルやサッカーの試合動画をアップロードします。</p>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start bg-dark-800/30 border border-dark-700 rounded-xl p-6">
+          <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 font-bold">2</div>
+          <div>
+            <h3 class="text-lg font-semibold mb-1">AIが自動解析</h3>
+            <p class="text-dark-400">AIが動画を解析し、出場選手を自動検出します。</p>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start bg-dark-800/30 border border-dark-700 rounded-xl p-6">
+          <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 font-bold">3</div>
+          <div>
+            <h3 class="text-lg font-semibold mb-1">選手を選択</h3>
+            <p class="text-dark-400">ハイライトを作成したい選手を選びます。</p>
+          </div>
+        </div>
+        <div class="flex gap-4 items-start bg-dark-800/30 border border-dark-700 rounded-xl p-6">
+          <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0 font-bold">4</div>
+          <div>
+            <h3 class="text-lg font-semibold mb-1">編集＆書き出し</h3>
+            <p class="text-dark-400">自動生成されたハイライトを確認・編集して、SNSへシェア。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="py-20 px-4 bg-dark-900/50">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-3xl font-bold text-center mb-12">料金プラン</h2>
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- Free Plan -->
+        <div class="rounded-xl p-6 bg-dark-800/50 border border-dark-700">
+          <h3 class="text-lg font-semibold mb-2">無料プラン</h3>
+          <div class="mb-6">
+            <span class="text-4xl font-bold">¥0</span>
+            <span class="text-dark-400">/月</span>
+          </div>
+          <ul class="space-y-3">
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">月3本まで動画アップロード</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">720p書き出し</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">基本的な編集機能</span>
+            </li>
+          </ul>
+        </div>
+        <!-- Premium Plan -->
+        <div class="rounded-xl p-6 bg-primary-500/10 border-2 border-primary-500">
+          <h3 class="text-lg font-semibold mb-2">プレミアムプラン</h3>
+          <div class="mb-6">
+            <span class="text-4xl font-bold">¥980</span>
+            <span class="text-dark-400">/月</span>
+          </div>
+          <ul class="space-y-3">
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">無制限アップロード</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">4K書き出し</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">高度な編集機能</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span class="text-dark-300">優先サポート</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-8 px-4 border-t border-dark-800">
+    <div class="max-w-6xl mx-auto text-center text-dark-400">
+      <p>&copy; 2026 HighlightAI. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
